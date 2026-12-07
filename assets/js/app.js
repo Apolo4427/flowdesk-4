@@ -11,15 +11,19 @@ function announce(text, error = false, moveFocus = true) {
     n.hidden = false;
     n.classList.toggle('error', error);
 
+    const live = $('#live-notice');
+    if (live) live.textContent = '';
     if (moveFocus) {
         n.focus();
+    } else if (live) {
+        requestAnimationFrame(() => { live.textContent = text; });
     }
 }
 function fillSelect(select,values,placeholder='Selecciona una opción'){select.replaceChildren(new Option(placeholder,''),...values.map(v=>new Option(v,v)));}
 const dataFrom=form=>Object.fromEntries(new FormData(form));
 function setupForm(form,values={}){for(const [k,opts] of Object.entries({area:areas,category:categories,frequency:frequencies,priority:priorities}))fillSelect(form.elements[k],opts);for(const k of fields)form.elements[k].value=values[k]??(k==='priority'?'Media':'');}
 function showErrors(form,errors){let first;for(const k of fields){const field=form.elements[k],msg=$(`#error-${k}`,form);msg.textContent=errors[k]||'';field.setAttribute('aria-invalid',String(Boolean(errors[k])));if(errors[k]&&!first)first=field;}if(first)first.focus();return !first;}
-function rows(target,items){target.replaceChildren();if(!items.length){const tr=el('tr'),td=el('td','No hay solicitudes para mostrar.','empty');td.colSpan=6;tr.append(td);target.append(tr);return;}for(const r of items){const tr=el('tr');const title=el('td');title.append(el('strong',r.title),el('small',r.id,'muted'));const status=el('td');status.append(el('span',r.status,'status '+statusClass(r.status)));const action=el('td');const detailLink = link(
+function rows(target,items){target.replaceChildren();if(!items.length){const tr=el('tr'),td=el('td','No hay solicitudes para mostrar.','empty');td.colSpan=6;tr.append(td);target.append(tr);return;}for(const r of items){const tr=el('tr');const title=el('th');title.scope='row';title.append(el('strong',r.title),el('small',r.id,'muted'));const status=el('td');status.append(el('span',r.status,'status '+statusClass(r.status)));const action=el('td');const detailLink = link(
     'Ver detalle',
     'detalle-solicitud.html?id=' + encodeURIComponent(r.id),
     'text-link'
