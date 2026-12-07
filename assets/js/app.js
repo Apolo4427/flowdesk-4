@@ -19,7 +19,18 @@ function fillSelect(select,values,placeholder='Selecciona una opción'){select.r
 const dataFrom=form=>Object.fromEntries(new FormData(form));
 function setupForm(form,values={}){for(const [k,opts] of Object.entries({area:areas,category:categories,frequency:frequencies,priority:priorities}))fillSelect(form.elements[k],opts);for(const k of fields)form.elements[k].value=values[k]??(k==='priority'?'Media':'');}
 function showErrors(form,errors){let first;for(const k of fields){const field=form.elements[k],msg=$(`#error-${k}`,form);msg.textContent=errors[k]||'';field.setAttribute('aria-invalid',String(Boolean(errors[k])));if(errors[k]&&!first)first=field;}if(first)first.focus();return !first;}
-function rows(target,items){target.replaceChildren();if(!items.length){const tr=el('tr'),td=el('td','No hay solicitudes para mostrar.','empty');td.colSpan=6;tr.append(td);target.append(tr);return;}for(const r of items){const tr=el('tr');const title=el('td');title.append(el('strong',r.title),el('small',r.id,'muted'));const status=el('td');status.append(el('span',r.status,'status '+statusClass(r.status)));const action=el('td');action.append(link('Ver detalle','detalle-solicitud.html?id='+encodeURIComponent(r.id),'text-link'));tr.append(title,el('td',r.area),el('td',r.category),el('td',r.priority),status,action);target.append(tr);}}
+function rows(target,items){target.replaceChildren();if(!items.length){const tr=el('tr'),td=el('td','No hay solicitudes para mostrar.','empty');td.colSpan=6;tr.append(td);target.append(tr);return;}for(const r of items){const tr=el('tr');const title=el('td');title.append(el('strong',r.title),el('small',r.id,'muted'));const status=el('td');status.append(el('span',r.status,'status '+statusClass(r.status)));const action=el('td');const detailLink = link(
+    'Ver detalle',
+    'detalle-solicitud.html?id=' + encodeURIComponent(r.id),
+    'text-link'
+);
+
+detailLink.setAttribute(
+    'aria-label',
+    `Ver detalle de ${r.id}: ${r.title}`
+);
+
+action.append(detailLink);tr.append(title,el('td',r.area),el('td',r.category),el('td',r.priority),status,action);target.append(tr);}}
 function summary(target,data){target.replaceChildren();for(const k of fields){const row=el('div',undefined,'summary-row');row.append(el('dt',labels[k]),el('dd',data[k]));target.append(row);}}
 function renderVideo(config){for(const target of document.querySelectorAll('[data-video]')){target.replaceChildren();if(config.type==='youtube'&&/^[A-Za-z0-9_-]{11}$/.test(config.id)){const frame=el('iframe');frame.src=`https://www.youtube-nocookie.com/embed/${config.id}`;frame.title='Sustentación de FlowDesk';frame.loading='lazy';frame.allow='accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';frame.allowFullscreen=true;target.append(frame,link('Abrir video en YouTube',`https://www.youtube.com/watch?v=${config.id}`,'text-link'));}else if(config.type==='mp4'&&/^assets\/media\/[A-Za-z0-9_-]+\.mp4$/.test(config.path)){const v=el('video');v.controls=true;v.preload='metadata';v.src=config.path;target.append(v,link('Abrir archivo de video',config.path,'text-link'));}else{target.append(el('p','La sustentación se incorporará al sitio tras su grabación.','muted'));}}}
 export function init({storage=window.localStorage,params=new URLSearchParams(location.search),navigate=url=>location.assign(url),confirmDelete=()=>window.confirm('¿Eliminar esta solicitud? Esta acción no se puede deshacer.'),video=videoConfig}={}){
