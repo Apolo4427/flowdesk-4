@@ -36,7 +36,15 @@ function renderVideo(config){for(const target of document.querySelectorAll('[dat
 export function init({storage=window.localStorage,params=new URLSearchParams(location.search),navigate=url=>location.assign(url),confirmDelete=()=>window.confirm('¿Eliminar esta solicitud? Esta acción no se puede deshacer.'),video=videoConfig}={}){
  const store=createStore(storage),page=document.body.dataset.page;
  renderVideo(video);
- const nav=$('#nav-toggle');if(nav)nav.addEventListener('click',()=>{const expanded=nav.getAttribute('aria-expanded')==='true';nav.setAttribute('aria-expanded',String(!expanded));$('#navigation').classList.toggle('open',!expanded);});
+ const nav=$('#nav-toggle'), navigation=$('#navigation'), main=$('#contenido');
+ if(nav && navigation){
+  const setMenu=open=>{nav.setAttribute('aria-expanded',String(open));navigation.classList.toggle('open',open);};
+  nav.addEventListener('click',()=>setMenu(nav.getAttribute('aria-expanded')!=='true'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.getAttribute('aria-expanded')==='true' && (navigation.contains(document.activeElement)||document.activeElement===nav)){setMenu(false);nav.focus();e.preventDefault();}});
+  const mobile=window.matchMedia('(max-width:720px)');
+  mobile.addEventListener('change',e=>{if(e.matches){if(navigation.contains(document.activeElement))nav.focus();setMenu(false);}});
+ }
+ const skip=$('.skip');if(skip&&main)skip.addEventListener('click',()=>{main.focus();});
  try{
  if(page==='home'){
  const records=store.list(),m=metrics(records);for(const key of Object.keys(m))$(`[data-metric="${key}"]`).textContent=m[key];rows($('#recent'),filterRequests(records).slice(0,4));

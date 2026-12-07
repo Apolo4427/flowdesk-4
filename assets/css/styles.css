@@ -5,3 +5,10 @@
 /* En el panel de inicio, la tabla tiene prioridad sobre la visualización secundaria. */
 @media(min-width:1051px) and (max-width:1550px){body[data-page=home] .section-grid{grid-template-columns:1fr}}
 .service img{object-fit:contain}
+
+/* FD-105: foco visible en superficies claras y oscuras. */
+:focus-visible{outline:3px solid #1554ae;outline-offset:3px;box-shadow:0 0 0 2px #fff}
+.sidebar :focus-visible,.hero :focus-visible{outline-color:#fff;box-shadow:0 0 0 2px #14243b}
+#contenido:focus-visible,.table-wrap:focus-visible{outline:3px solid #1554ae;outline-offset:3px}
+.skip:focus{top:10px;max-width:calc(100% - 24px)}
+@media(forced-colors:active){:focus-visible{outline:3px solid Highlight;box-shadow:none}}
